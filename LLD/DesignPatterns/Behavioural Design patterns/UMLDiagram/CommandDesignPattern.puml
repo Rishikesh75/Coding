@@ -21,7 +21,7 @@ class Device1Cmd1
 
 class Device1
 {
-  + cmd1;
+  + cmd1();
 }
 class Remote
 {
@@ -33,7 +33,8 @@ class Remote
 
 
 Device1Cmd1 --|> ICommand
-Device1 --|> IDevice
+' recivers(Idevices)
+Device1 --|> IDevice 
 
 Remote --> ICommand : has
 
