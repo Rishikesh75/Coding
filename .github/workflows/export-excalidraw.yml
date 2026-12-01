@@ -36,6 +36,20 @@ jobs:
           find output -maxdepth 1 -type f -name '*.png' -delete
 
           for file in "${files[@]}"; do
+            scene_status="$(node - "$file" <<'NODE'
+          const fs = require("node:fs");
+          const scene = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+          if (!Array.isArray(scene.elements)) {
+            throw new Error(`Invalid Excalidraw scene: missing elements array (${process.argv[2]})`);
+          }
+          process.stdout.write(scene.elements.some((element) => !element.isDeleted) ? "render" : "empty");
+          NODE
+          )"
+            if [[ "$scene_status" == "empty" ]]; then
+              echo "::warning::Skipping empty Excalidraw scene: $file"
+              continue
+            fi
+
             name="$(basename "${file%.excalidraw}")"
             target="output/${name}.png"
             if [[ -e "$target" ]]; then
