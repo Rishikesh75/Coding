@@ -18,13 +18,10 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Install Excalidraw exporter
-        run: npm install --global excalidraw-brute-export-cli@0.4.0
-
-      - name: Install Firefox for headless export
-        run: npx --yes playwright install --with-deps firefox
+      - name: Install Excalidraw CLI
+        run: npm install --global @excalidraw/cli@1.2.0
 
       - name: Convert drawings to PNG
         shell: bash
@@ -46,14 +43,11 @@ jobs:
               exit 1
             fi
 
-            excalidraw-brute-export-cli \
-              --input "$file" \
-              --background 1 \
-              --embed-scene 0 \
-              --dark-mode 0 \
+            excalidraw render "$file" \
+              --out "$target" \
+              --theme light \
               --scale 1 \
-              --format png \
-              --output "$target"
+              --timeout 120000
           done
 
       - name: Commit generated images
